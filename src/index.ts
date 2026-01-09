@@ -1,8 +1,10 @@
 import express from "express";
 import cors from "cors";
+import swaggerUi from "swagger-ui-express";
 import { createMetricsRoutes } from "./routes/metrics.routes";
 import { loadEnvironmentConfig } from "./config/environment";
 import { DependenciesFactory } from "./factories/dependencies.factory";
+import { swaggerSpec } from "./config/swagger.config";
 // TODO: Uncomment when ready to integrate Sentry
 // import { initializeSentry } from "./config/sentry.config";
 // import { sentryRequestHandler, sentryErrorHandler, sentryContextMiddleware } from "./middleware/sentry.middleware";
@@ -26,6 +28,18 @@ const app = express();
 
 app.use(express.json());
 app.use(cors());
+
+// Swagger UI Documentation
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+  customCss: ".swagger-ui .topbar { display: none }",
+  customSiteTitle: "Bookshop API Documentation",
+}));
+
+// Swagger JSON endpoint
+app.get("/api-docs.json", (req, res) => {
+  res.setHeader("Content-Type", "application/json");
+  res.send(swaggerSpec);
+});
 
 // TODO: Add Sentry context middleware - Optional, adds custom context
 // app.use(sentryContextMiddleware);
